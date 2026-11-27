@@ -1,0 +1,47 @@
+mysql:
+  image:
+    repository: mysql
+    tag: "8.4"
+  auth:
+    rootPassword: "rootpass123"
+    database: "wordpress"
+    username: "wpuser"
+    password: "wppass123"
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
+  persistence:
+    size: 2Gi
+
+wordpress:
+  replicaCount: 1
+  image:
+    repository: wordpress
+    tag: "6.6-apache"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  persistence:
+    enabled: true
+    size: 1Gi
+  service:
+    type: NodePort
+    port: 80
+    nodePort: 30030
+
+ingress:
+  enabled: false
+  className: nginx
+  host: blog.local
+
+backup:
+  enabled: true
+  schedule: "0 2 * * *"

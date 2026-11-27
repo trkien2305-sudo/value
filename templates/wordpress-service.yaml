@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "blog.wordpress.name" . }}
+  labels:
+    {{- include "blog.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  type: {{ .Values.wordpress.service.type }}
+  selector:
+    {{- include "blog.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+  ports:
+    - name: http
+      port: {{ .Values.wordpress.service.port }}
+      targetPort: http
+      {{- if eq .Values.wordpress.service.type "NodePort" }}
+      nodePort: {{ .Values.wordpress.service.nodePort }}
+      {{- end }}

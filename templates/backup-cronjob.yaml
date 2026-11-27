@@ -1,0 +1,32 @@
+{{- if .Values.backup.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "blog.mysql.name" . }}-backup
+  labels:
+    {{- include "blog.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backup
+spec:
+  schedule: {{ .Values.backup.schedule | quote }}
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            {{- include "blog.labels" . | nindent 12 }}
+            app.kubernetes.io/component: backup
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: backup
+              image: "{{ .Values.mysql.image.repository }}:{{ .Values.mysql.image.tag }}"
+              envFrom:
+                - secretRef:
+                    name: {{ include "blog.secret.name" . }}
+              command:
+                - sh
+                - -c
+                - mysqldump -h {{ include "blog.mysql.name" . }} -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" > /dev/null && echo "backup OK"
+{{- end }}
